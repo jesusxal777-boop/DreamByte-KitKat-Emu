@@ -1,0 +1,293 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		CC0000000000000000000001 /* DreamByteKitKatEmuApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000001 /* DreamByteKitKatEmuApp.swift */; };
+		CC0000000000000000000002 /* HostBridgeImpl.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000002 /* HostBridgeImpl.swift */; };
+		CC0000000000000000000003 /* LauncherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000003 /* LauncherView.swift */; };
+		CC0000000000000000000004 /* ActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000004 /* ActivityView.swift */; };
+		CC0000000000000000000005 /* Types.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000005 /* Types.swift */; };
+		CC0000000000000000000006 /* ZipInflate.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000006 /* ZipInflate.swift */; };
+		CC0000000000000000000007 /* Axml.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000007 /* Axml.swift */; };
+		CC0000000000000000000008 /* Dex.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000008 /* Dex.swift */; };
+		CC0000000000000000000009 /* Loader.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000009 /* Loader.swift */; };
+		CC000000000000000000000A /* Interpreter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB000000000000000000000A /* Interpreter.swift */; };
+		CC000000000000000000000B /* HostAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB000000000000000000000B /* HostAPI.swift */; };
+		CC000000000000000000000C /* DemoDex.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB000000000000000000000C /* DemoDex.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		AA0000000000000000000008 /* DreamByteKitKatEmu.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DreamByteKitKatEmu.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BB0000000000000000000001 /* DreamByteKitKatEmuApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DreamByteKitKatEmuApp.swift; sourceTree = "<group>"; };
+		BB0000000000000000000002 /* HostBridgeImpl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostBridgeImpl.swift; sourceTree = "<group>"; };
+		BB0000000000000000000003 /* LauncherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LauncherView.swift; sourceTree = "<group>"; };
+		BB0000000000000000000004 /* ActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityView.swift; sourceTree = "<group>"; };
+		BB0000000000000000000005 /* Types.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Types.swift; sourceTree = "<group>"; };
+		BB0000000000000000000006 /* ZipInflate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZipInflate.swift; sourceTree = "<group>"; };
+		BB0000000000000000000007 /* Axml.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Axml.swift; sourceTree = "<group>"; };
+		BB0000000000000000000008 /* Dex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dex.swift; sourceTree = "<group>"; };
+		BB0000000000000000000009 /* Loader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Loader.swift; sourceTree = "<group>"; };
+		BB000000000000000000000A /* Interpreter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Interpreter.swift; sourceTree = "<group>"; };
+		BB000000000000000000000B /* HostAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostAPI.swift; sourceTree = "<group>"; };
+		BB000000000000000000000C /* DemoDex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoDex.swift; sourceTree = "<group>"; };
+		BB0000000000000000000020 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AA000000000000000000000A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		AA0000000000000000000003 /* DreamByteKitKatEmu */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000004 /* App */,
+				AA0000000000000000000005 /* Sources */,
+				AA0000000000000000000007 /* Products */,
+			);
+			name = DreamByteKitKatEmu;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000004 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				BB0000000000000000000001 /* DreamByteKitKatEmuApp.swift */,
+				BB0000000000000000000002 /* HostBridgeImpl.swift */,
+				BB0000000000000000000003 /* LauncherView.swift */,
+				BB0000000000000000000004 /* ActivityView.swift */,
+				BB0000000000000000000020 /* Info.plist */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000005 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000006 /* KitKatCore */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000006 /* KitKatCore */ = {
+			isa = PBXGroup;
+			children = (
+				BB0000000000000000000005 /* Types.swift */,
+				BB0000000000000000000006 /* ZipInflate.swift */,
+				BB0000000000000000000007 /* Axml.swift */,
+				BB0000000000000000000008 /* Dex.swift */,
+				BB0000000000000000000009 /* Loader.swift */,
+				BB000000000000000000000A /* Interpreter.swift */,
+				BB000000000000000000000B /* HostAPI.swift */,
+				BB000000000000000000000C /* DemoDex.swift */,
+			);
+			path = KitKatCore;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000007 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000008 /* DreamByteKitKatEmu.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AA0000000000000000000002 /* DreamByteKitKatEmu */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA000000000000000000000D /* Build configuration list for PBXNativeTarget "DreamByteKitKatEmu" */;
+			buildPhases = (
+				AA0000000000000000000009 /* Sources */,
+				AA000000000000000000000A /* Frameworks */,
+				AA000000000000000000000B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DreamByteKitKatEmu;
+			productReference = AA0000000000000000000008 /* DreamByteKitKatEmu.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AA0000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					AA0000000000000000000002 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = AA000000000000000000000C /* Build configuration list for PBXProject "DreamByteKitKatEmu" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = es;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				es,
+				Base,
+			);
+			mainGroup = AA0000000000000000000003;
+			productRefGroup = AA0000000000000000000007 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AA0000000000000000000002 /* DreamByteKitKatEmu */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AA000000000000000000000B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AA0000000000000000000009 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CC0000000000000000000001 /* DreamByteKitKatEmuApp.swift in Sources */,
+				CC0000000000000000000002 /* HostBridgeImpl.swift in Sources */,
+				CC0000000000000000000003 /* LauncherView.swift in Sources */,
+				CC0000000000000000000004 /* ActivityView.swift in Sources */,
+				CC0000000000000000000005 /* Types.swift in Sources */,
+				CC0000000000000000000006 /* ZipInflate.swift in Sources */,
+				CC0000000000000000000007 /* Axml.swift in Sources */,
+				CC0000000000000000000008 /* Dex.swift in Sources */,
+				CC0000000000000000000009 /* Loader.swift in Sources */,
+				CC000000000000000000000A /* Interpreter.swift in Sources */,
+				CC000000000000000000000B /* HostAPI.swift in Sources */,
+				CC000000000000000000000C /* DemoDex.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		AA000000000000000000000E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		AA000000000000000000000F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		AA0000000000000000000010 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dreambyte.kitkatemu;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AA0000000000000000000011 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dreambyte.kitkatemu;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		AA000000000000000000000C /* Build configuration list for PBXProject "DreamByteKitKatEmu" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA000000000000000000000E /* Debug */,
+				AA000000000000000000000F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA000000000000000000000D /* Build configuration list for PBXNativeTarget "DreamByteKitKatEmu" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0000000000000000000010 /* Debug */,
+				AA0000000000000000000011 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = AA0000000000000000000001 /* Project object */;
+}

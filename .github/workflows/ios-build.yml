@@ -1,0 +1,45 @@
+name: iOS Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Compilar IPA sin firmar
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Verificar el DEX de la demo
+        run: python3 tools/verify_demo_dex.py
+
+      - name: Tests del núcleo (SwiftPM)
+        run: swift test
+
+      - name: Compilar la app para iOS (Release, sin firmar)
+        run: >-
+          xcodebuild
+          -project DreamByteKitKatEmu.xcodeproj
+          -scheme DreamByteKitKatEmu
+          -configuration Release
+          -sdk iphoneos
+          -derivedDataPath build
+          CODE_SIGNING_ALLOWED=NO
+          CODE_SIGNING_REQUIRED=NO
+          build
+
+      - name: Empaquetar IPA sin firmar
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/DreamByteKitKatEmu.app Payload/
+          zip -r DreamByteKitKatEmu-unsigned.ipa Payload
+
+      - name: Subir el IPA como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: DreamByteKitKatEmu-unsigned-ipa
+          path: DreamByteKitKatEmu-unsigned.ipa
