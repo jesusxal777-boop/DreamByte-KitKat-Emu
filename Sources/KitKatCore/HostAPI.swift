@@ -1319,6 +1319,8 @@ extension HostAPI {
                 return .null
             case "start":
                 box.recording = bridge.micStart(fileName: box.file)
+                bridge.log(level: "I", tag: "KitKatEmu",
+                           message: "MediaRecorder.start -> micrófono del host (\(box.file))")
                 if r.className == "Landroid/media/AudioRecord;" {
                     bridge.log(level: "W", tag: "KitKatEmu",
                                message: "AudioRecord: por ahora read() devuelve silencio (MediaRecorder sí graba de verdad).")
@@ -1333,6 +1335,8 @@ extension HostAPI {
             case "stop":
                 if r.className == "Landroid/media/MediaRecorder;" {
                     bridge.micStop()
+                    bridge.log(level: "I", tag: "KitKatEmu",
+                               message: "MediaRecorder.stop -> micrófono del host detenido")
                 }
                 box.recording = false
                 return .null

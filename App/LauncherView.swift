@@ -1,14 +1,17 @@
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
-import AVFoundation
+import Combine
 
 // MARK: - Tema KitKat
 
 enum KitKatTheme {
     static let accent = Color(red: 0.0, green: 0.6, blue: 0.55)
+    static let accentLight = Color(red: 0.65, green: 0.95, blue: 0.9)
     static let background = Color(red: 0.07, green: 0.08, blue: 0.09)
     static let card = Color(red: 0.13, green: 0.15, blue: 0.16)
+    /// Barra de acción estilo KitKat (oscura con acento turquesa).
+    static let actionBar = Color(red: 0.09, green: 0.11, blue: 0.12)
 }
 
 // MARK: - Sesión de una app guest en marcha
@@ -34,521 +37,303 @@ struct ImportedAppInfo: Identifiable {
     let fileName: String
     var detail: String = "Leyendo paquete…"
     var isValid: Bool = false
+    var packageName: String = ""
+    var versionName: String = ""
+    var versionCode: Int = 0
+    var minSdk: Int = 0
+    var permissions: [String] = []
+    var nativeCount: Int = 0
+    var sizeBytes: Int64 = 0
 }
 
-// MARK: - Pantalla principal
+// MARK: - Icono de app del launcher
 
-struct LauncherView: View {
-    @StateObject private var hostBridge = HostBridgeImpl()
-
-    @State private var session: LaunchSession?
-    @State private var importedApps: [ImportedAppInfo] = []
-    @State private var showingPicker = false
-    @State private var errorMessage: String?
-    @State private var launching = false
-
-    // Pruebas de host
-    @State private var wifiResult: String = "Sin probar todavía."
-    @State private var wifiBusy = false
-    @State private var cameraOn = false
-    @State private var micOn = false
-    @State private var micLevel: Float = 0
-    @State private var micTimer: Timer?
+struct AppIconView: View {
+    let entry: ShellAppEntry
+    var iconSize: CGFloat = 58
+    var showLabel: Bool = true
 
     var body: some View {
-        NavigationView {
-            List {
-                headerSection
-                appsSection
-                importedSection
-                hostTestsSection
-                footerSection
-            }
-            .listStyle(InsetGroupedListStyle())
-            .navigationTitle("KitKat Emu")
-            .navigationBarTitleDisplayMode(.inline)
-            .onAppear {
-                scanImportedApps()
-            }
-            .onDisappear {
-                stopMicTest()
-                if cameraOn {
-                    hostBridge.cameraStopPreview()
-                    cameraOn = false
-                }
-            }
-            .sheet(isPresented: $showingPicker) {
-                DocumentPicker { url in
-                    importFile(at: url)
-                }
-            }
-            .fullScreenCover(item: $session) { active in
-                ActivityView(session: active)
-            }
-            .alert(isPresented: Binding(
-                get: { errorMessage != nil },
-                set: { if !$0 { errorMessage = nil } }
-            )) {
-                Alert(title: Text("KitKat Emu"),
-                      message: Text(errorMessage ?? ""),
-                      dismissButton: .default(Text("Aceptar")))
-            }
-        }
-        .navigationViewStyle(StackNavigationViewStyle())
-        .accentColor(KitKatTheme.accent)
-    }
-
-    // MARK: Secciones
-
-    private var headerSection: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("DreamByte KitKat Emu")
-                    .font(.title2)
-                    .fontWeight(.bold)
+        VStack(spacing: 6) {
+            ZStack {
+                RoundedRectangle(cornerRadius: iconSize * 0.26)
+                    .fill(LinearGradient(
+                        gradient: Gradient(colors: [
+                            entry.color,
+                            entry.color.opacity(0.6)
+                        ]),
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing))
+                    .frame(width: iconSize, height: iconSize)
+                    .shadow(color: Color.black.opacity(0.35),
+                            radius: 4, x: 0, y: 2)
+                Image(systemName: entry.icon)
+                    .font(.system(size: iconSize * 0.42))
                     .foregroundColor(.white)
-                Text("Android 4.4.4 · API 19 · sin JIT")
-                    .font(.subheadline)
-                    .foregroundColor(Color(red: 0.65, green: 0.95, blue: 0.9))
-                Text("Intérprete Dalvik con puente a los servicios reales de iOS. "
-                     + "Sin JIT: funciona en iOS/iPadOS de serie, sin jailbreak.")
-                    .font(.footnote)
-                    .foregroundColor(Color(white: 0.85))
             }
-            .padding(.vertical, 8)
-            .listRowBackground(KitKatTheme.accent)
-        }
-    }
-
-    private var appsSection: some View {
-        Section(header: Text("Aplicaciones")) {
-            Button(action: launchDemo) {
-                HStack(spacing: 12) {
-                    Image(systemName: "play.circle.fill")
-                        .font(.title2)
-                        .foregroundColor(KitKatTheme.accent)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Demo KitKat (integrada)")
-                            .foregroundColor(.primary)
-                        Text("App de ejemplo compilada en el emulador")
-                            .font(.footnote)
-                            .foregroundColor(.secondary)
-                    }
-                    Spacer()
-                    if launching {
-                        ProgressView()
-                    }
-                }
-            }
-            .disabled(launching)
-
-            Button(action: { showingPicker = true }) {
-                HStack(spacing: 12) {
-                    Image(systemName: "square.and.arrow.down")
-                        .font(.title2)
-                        .foregroundColor(KitKatTheme.accent)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Importar APK/DEX")
-                            .foregroundColor(.primary)
-                        Text("Se guarda en Documentos/ImportedApps")
-                            .font(.footnote)
-                            .foregroundColor(.secondary)
-                    }
-                }
+            if showLabel {
+                Text(entry.name)
+                    .font(.caption)
+                    .foregroundColor(.white)
+                    .shadow(color: Color.black.opacity(0.6), radius: 2, x: 0, y: 1)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                    .frame(height: 30, alignment: .top)
             }
         }
     }
+}
 
-    private var importedSection: some View {
-        Section(header: Text("Importadas")) {
-            if importedApps.isEmpty {
-                Text("Todavía no hay apps importadas. Importa un .apk o un .dex "
-                     + "de la época KitKat (Dalvik puro, sin código nativo).")
-                    .font(.footnote)
-                    .foregroundColor(.secondary)
+// MARK: - Barra de búsqueda DreamByte
+
+struct AppSearchBar: View {
+    @Binding var query: String
+    var placeholder: String = "Buscar aplicaciones"
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass")
+                .foregroundColor(KitKatTheme.accentLight)
+            TextField(placeholder, text: $query)
+                .foregroundColor(.white)
+                .accentColor(KitKatTheme.accentLight)
+                .autocapitalization(.none)
+                .disableAutocorrection(true)
+            if !query.isEmpty {
+                Button(action: { query = "" }) {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundColor(Color.white.opacity(0.7))
+                }
             } else {
-                ForEach(importedApps) { app in
-                    Button(action: { launchImported(app) }) {
-                        HStack(spacing: 12) {
-                            Image(systemName: app.isValid ? "app.fill" : "exclamationmark.triangle")
-                                .foregroundColor(app.isValid ? KitKatTheme.accent : .orange)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(app.fileName)
-                                    .foregroundColor(.primary)
-                                    .lineLimit(1)
-                                Text(app.detail)
-                                    .font(.footnote)
-                                    .foregroundColor(.secondary)
-                                    .lineLimit(2)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.footnote)
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                    .disabled(launching)
-                }
-                .onDelete(perform: deleteImported)
-            }
-        }
-    }
-
-    private var hostTestsSection: some View {
-        Section(header: Text("Pruebas del host (iOS real)")) {
-            wifiRow
-            cameraRow
-            micRow
-        }
-    }
-
-    private var wifiRow: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 12) {
-                Image(systemName: hostBridge.networkConnected
-                      ? "wifi" : "wifi.slash")
-                    .foregroundColor(hostBridge.networkConnected
-                                     ? KitKatTheme.accent : .orange)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Wi-Fi del host")
-                    Text(hostBridge.networkConnected
-                         ? "Conectado (red real de iOS)"
-                         : "Sin conexión")
-                        .font(.footnote)
-                        .foregroundColor(.secondary)
-                }
-                Spacer()
-                Button(wifiBusy ? "Probando…" : "Probar") {
-                    runWifiTest()
-                }
-                .disabled(wifiBusy)
-            }
-            Text(wifiResult)
-                .font(.footnote)
-                .foregroundColor(.secondary)
-            Text("Nota: iOS no deja leer el SSID sin un entitlement especial; "
-                 + "la conexión que usan las apps guest es la real del dispositivo.")
-                .font(.caption)
-                .foregroundColor(.secondary)
-        }
-        .padding(.vertical, 4)
-    }
-
-    private var cameraRow: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 12) {
-                Image(systemName: "camera.fill")
-                    .foregroundColor(KitKatTheme.accent)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Cámara del host")
-                    Text(cameraPermissionText)
-                        .font(.footnote)
-                        .foregroundColor(.secondary)
-                }
-                Spacer()
-                Button(cameraOn ? "Apagar" : "Encender") {
-                    toggleCameraTest()
-                }
-            }
-            if cameraOn {
-                if hostBridge.cameraActive {
-                    CameraPreviewView(session: hostBridge.captureSession)
-                        .frame(height: 220)
-                        .cornerRadius(10)
-                } else {
-                    HStack {
-                        ProgressView()
-                        Text("Iniciando cámara…")
-                            .font(.footnote)
-                            .foregroundColor(.secondary)
-                    }
-                }
-            }
-        }
-        .padding(.vertical, 4)
-    }
-
-    private var micRow: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 12) {
                 Image(systemName: "mic.fill")
-                    .foregroundColor(KitKatTheme.accent)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Micrófono del host")
-                    Text(micPermissionText)
-                        .font(.footnote)
-                        .foregroundColor(.secondary)
-                }
-                Spacer()
-                Button(micOn ? "Detener" : "Grabar") {
-                    toggleMicTest()
-                }
-            }
-            if micOn {
-                ProgressView(value: Double(micLevel), total: 1.0)
-                    .accentColor(KitKatTheme.accent)
-                Text("Nivel: \(Int(micLevel * 100)) % · se guarda en Documentos/prueba-host.m4a")
-                    .font(.footnote)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(Color.white.opacity(0.55))
             }
         }
-        .padding(.vertical, 4)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 11)
+        .background(Color.black.opacity(0.38))
+        .cornerRadius(24)
+        .overlay(
+            RoundedRectangle(cornerRadius: 24)
+                .stroke(Color.white.opacity(0.22), lineWidth: 1)
+        )
     }
+}
 
-    private var footerSection: some View {
-        Section {
-            Text("DreamByte Studios · Proyecto independiente, sin afiliación con Google. "
-                 + "Las apps con código nativo (.so), OpenGL o Google Play Services no funcionarán; "
-                 + "mira la consola dentro de cada app para ver qué falta.")
+// MARK: - Widget de reloj
+
+struct ClockWidgetView: View {
+    @State private var now = Date()
+    private let clockTimer = Timer.publish(every: 1, on: .main, in: .common)
+        .autoconnect()
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Text(timeText)
+                .font(.system(size: 64, weight: .ultraLight))
+                .foregroundColor(.white)
+                .shadow(color: Color.black.opacity(0.45), radius: 4, x: 0, y: 2)
+            Text(dateText)
+                .font(.subheadline)
+                .foregroundColor(Color.white.opacity(0.92))
+                .shadow(color: Color.black.opacity(0.45), radius: 3, x: 0, y: 1)
+            Text("Android 4.4.4 · DreamByte KitKat")
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundColor(KitKatTheme.accentLight)
+                .padding(.top, 2)
+        }
+        .onReceive(clockTimer) { date in
+            now = date
         }
     }
 
-    // MARK: Textos de permisos
+    private var timeText: String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm"
+        return formatter.string(from: now)
+    }
 
-    private var cameraPermissionText: String {
-        switch AVCaptureDevice.authorizationStatus(for: .video) {
-        case .authorized: return "Permiso concedido"
-        case .denied, .restricted: return "Permiso denegado (actívalo en Ajustes)"
-        case .notDetermined: return "Permiso sin pedir todavía"
-        @unknown default: return "Estado de permiso desconocido"
+    private var dateText: String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "es_ES")
+        formatter.dateFormat = "EEEE d 'de' MMMM"
+        let text = formatter.string(from: now)
+        return text.prefix(1).uppercased() + text.dropFirst()
+    }
+}
+
+// MARK: - Rejilla de apps
+
+struct AppGridView: View {
+    let entries: [ShellAppEntry]
+    let onOpen: (ShellAppEntry) -> Void
+
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 76), spacing: 14)],
+                  spacing: 18) {
+            ForEach(entries) { entry in
+                Button(action: { onOpen(entry) }) {
+                    AppIconView(entry: entry)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Pantalla de inicio del launcher
+
+struct LauncherView: View {
+    @ObservedObject var model: ShellViewModel
+    @State private var query: String = ""
+
+    var body: some View {
+        VStack(spacing: 0) {
+            AppSearchBar(query: $query)
+                .padding(.horizontal, 16)
+                .padding(.top, 12)
+
+            if query.trimmingCharacters(in: .whitespaces).isEmpty {
+                homeContent
+            } else {
+                searchResults
+            }
+
+            dock
         }
     }
 
-    private var micPermissionText: String {
-        switch AVAudioSession.sharedInstance().recordPermission {
-        case .granted: return "Permiso concedido"
-        case .denied: return "Permiso denegado (actívalo en Ajustes)"
-        case .undetermined: return "Permiso sin pedir todavía"
-        @unknown default: return "Estado de permiso desconocido"
+    private var homeContent: some View {
+        ScrollView {
+            VStack(spacing: 22) {
+                ClockWidgetView()
+                    .padding(.top, 26)
+                AppGridView(entries: model.pinnedEntries) { entry in
+                    model.open(entry)
+                }
+                .padding(.horizontal, 18)
+                Text("Toca el botón central del dock para abrir todas las aplicaciones. "
+                     + "Las apps guest corren con el intérprete Dalvik, sin JIT.")
+                    .font(.caption)
+                    .foregroundColor(Color.white.opacity(0.75))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 28)
+                    .padding(.bottom, 16)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var searchResults: some View {
+        let results = model.filteredEntries(query: query)
+        return Group {
+            if results.isEmpty {
+                VStack(spacing: 10) {
+                    Image(systemName: "magnifyingglass")
+                        .font(.largeTitle)
+                        .foregroundColor(Color.white.opacity(0.55))
+                    Text("Sin resultados para «\(query)»")
+                        .foregroundColor(.white)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ScrollView {
+                    AppGridView(entries: results) { entry in
+                        query = ""
+                        model.open(entry)
+                    }
+                    .padding(.horizontal, 18)
+                    .padding(.top, 20)
+                    .padding(.bottom, 16)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
         }
     }
 
-    // MARK: Pruebas del host
+    /// Dock estilo KitKat: Cámara, Grabadora, cajón, Navegador, Ajustes.
+    private var dock: some View {
+        HStack(spacing: 0) {
+            dockButton(.system(.camara))
+            dockButton(.system(.grabadora))
+            Button(action: { model.screen = .drawer }) {
+                ZStack {
+                    Circle()
+                        .fill(Color.white.opacity(0.16))
+                        .frame(width: 56, height: 56)
+                    Image(systemName: "square.grid.3x3.fill")
+                        .font(.title3)
+                        .foregroundColor(.white)
+                }
+                .frame(maxWidth: .infinity)
+            }
+            dockButton(.system(.navegador))
+            dockButton(.system(.ajustes))
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 10)
+        .background(Color.black.opacity(0.42))
+    }
 
-    private func runWifiTest() {
-        wifiBusy = true
-        wifiResult = "Descargando https://example.com …"
-        let bridge = hostBridge
-        DispatchQueue.global(qos: .userInitiated).async {
-            let (status, data) = bridge.fetchSync(url: "https://example.com",
-                                                  method: "GET")
-            DispatchQueue.main.async {
-                wifiBusy = false
-                if status == 0 {
-                    wifiResult = "Sin respuesta (¿hay conexión?)."
+    private func dockButton(_ entry: ShellAppEntry) -> some View {
+        Button(action: { model.open(entry) }) {
+            AppIconView(entry: entry, iconSize: 50, showLabel: false)
+                .frame(maxWidth: .infinity)
+        }
+    }
+}
+
+// MARK: - Cajón de aplicaciones
+
+struct AppDrawerView: View {
+    @ObservedObject var model: ShellViewModel
+    @State private var query: String = ""
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.55)
+                .edgesIgnoringSafeArea(.all)
+            VStack(spacing: 0) {
+                HStack(spacing: 10) {
+                    Text("Aplicaciones")
+                        .font(.title3)
+                        .fontWeight(.semibold)
+                        .foregroundColor(.white)
+                    Spacer()
+                    Text("\(model.allEntries.count) apps")
+                        .font(.footnote)
+                        .foregroundColor(Color.white.opacity(0.7))
+                }
+                .padding(.horizontal, 18)
+                .padding(.top, 14)
+                .padding(.bottom, 10)
+
+                AppSearchBar(query: $query)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 14)
+
+                let results = model.filteredEntries(query: query)
+                if results.isEmpty {
+                    VStack(spacing: 10) {
+                        Image(systemName: "tray")
+                            .font(.largeTitle)
+                            .foregroundColor(Color.white.opacity(0.55))
+                        Text("Sin resultados para «\(query)»")
+                            .foregroundColor(.white)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
-                    wifiResult = "HTTP \(status) · \(data.count) bytes recibidos."
-                }
-            }
-        }
-    }
-
-    private func toggleCameraTest() {
-        if cameraOn {
-            hostBridge.cameraStopPreview()
-            cameraOn = false
-        } else {
-            cameraOn = true
-            hostBridge.cameraStartPreview()
-        }
-    }
-
-    private func toggleMicTest() {
-        if micOn {
-            stopMicTest()
-            return
-        }
-        if hostBridge.micStart(fileName: "prueba-host.m4a") {
-            micOn = true
-            micLevel = 0
-            let bridge = hostBridge
-            micTimer?.invalidate()
-            micTimer = Timer.scheduledTimer(withTimeInterval: 0.1,
-                                            repeats: true) { _ in
-                let amplitude = bridge.micAmplitude()
-                micLevel = Float(amplitude) / 32767.0
-            }
-        } else {
-            errorMessage = "No se pudo iniciar el micrófono. Si iOS acaba de "
-                + "pedir permiso, acéptalo y vuelve a pulsar Grabar."
-        }
-    }
-
-    private func stopMicTest() {
-        micTimer?.invalidate()
-        micTimer = nil
-        if micOn {
-            hostBridge.micStop()
-        }
-        micOn = false
-        micLevel = 0
-    }
-
-    // MARK: Importación y escaneo
-
-    private var importedAppsDirectory: URL {
-        let documents = FileManager.default.urls(for: .documentDirectory,
-                                                 in: .userDomainMask).first
-            ?? FileManager.default.temporaryDirectory
-        let directory = documents.appendingPathComponent("ImportedApps",
-                                                         isDirectory: true)
-        try? FileManager.default.createDirectory(at: directory,
-                                                 withIntermediateDirectories: true,
-                                                 attributes: nil)
-        return directory
-    }
-
-    private func scanImportedApps() {
-        let directory = importedAppsDirectory
-        DispatchQueue.global(qos: .userInitiated).async {
-            let files = (try? FileManager.default.contentsOfDirectory(
-                at: directory,
-                includingPropertiesForKeys: nil,
-                options: [.skipsHiddenFiles])) ?? []
-            let candidates = files
-                .filter { ["apk", "dex"].contains($0.pathExtension.lowercased()) }
-                .sorted { $0.lastPathComponent.lowercased()
-                    < $1.lastPathComponent.lowercased() }
-
-            var infos: [ImportedAppInfo] = []
-            for url in candidates {
-                var info = ImportedAppInfo(url: url,
-                                           fileName: url.lastPathComponent)
-                if let data = try? Data(contentsOf: url),
-                   let package = try? ApkLoader.load(data: data) {
-                    info.isValid = true
-                    if let manifest = package.manifest {
-                        info.detail = "\(manifest.packageName) · v\(manifest.versionName) "
-                            + "(\(manifest.versionCode)) · minSdk \(manifest.minSdk) "
-                            + "· \(manifest.permissions.count) permisos"
-                    } else if package.isRawDex {
-                        info.detail = "DEX suelto · \(package.dexFiles.count) archivo(s) dex"
-                    } else {
-                        info.detail = "APK sin manifiesto legible · "
-                            + "\(package.dexFiles.count) archivo(s) dex"
-                    }
-                    if !package.nativeLibraries.isEmpty {
-                        info.detail += " · ⚠ \(package.nativeLibraries.count) librería(s) nativa(s)"
-                    }
-                } else {
-                    info.detail = "No se pudo leer como APK/DEX"
-                }
-                infos.append(info)
-            }
-            DispatchQueue.main.async {
-                importedApps = infos
-            }
-        }
-    }
-
-    private func importFile(at source: URL) {
-        let destination = importedAppsDirectory
-            .appendingPathComponent(source.lastPathComponent)
-        do {
-            if FileManager.default.fileExists(atPath: destination.path) {
-                try FileManager.default.removeItem(at: destination)
-            }
-            try FileManager.default.copyItem(at: source, to: destination)
-            scanImportedApps()
-        } catch {
-            errorMessage = "No se pudo importar el archivo: \(error.localizedDescription)"
-        }
-    }
-
-    private func deleteImported(at offsets: IndexSet) {
-        for index in offsets {
-            try? FileManager.default.removeItem(at: importedApps[index].url)
-        }
-        importedApps.remove(atOffsets: offsets)
-    }
-
-    // MARK: Lanzamiento de apps guest
-
-    private func launchDemo() {
-        launch(data: DemoDex.data,
-               title: "Demo KitKat",
-               preferredActivity: DemoDex.mainActivityClass)
-    }
-
-    private func launchImported(_ app: ImportedAppInfo) {
-        launching = true
-        let url = app.url
-        let title = app.fileName
-        DispatchQueue.global(qos: .userInitiated).async {
-            do {
-                let data = try Data(contentsOf: url)
-                DispatchQueue.main.async {
-                    launch(data: data, title: title, preferredActivity: nil)
-                }
-            } catch {
-                DispatchQueue.main.async {
-                    launching = false
-                    errorMessage = "No se pudo leer el archivo: \(error.localizedDescription)"
-                }
-            }
-        }
-    }
-
-    /// Carga el paquete fuera de la cola principal, crea runtime + puente,
-    /// presenta la actividad y ejecuta el código guest en fondo.
-    private func launch(data: Data, title: String, preferredActivity: String?) {
-        launching = true
-        DispatchQueue.global(qos: .userInitiated).async {
-            do {
-                let package = try ApkLoader.load(data: data)
-                let activity = preferredActivity
-                    ?? package.launcherActivity
-                    ?? package.activityClasses.first
-                guard let activityClass = activity else {
-                    DispatchQueue.main.async {
-                        launching = false
-                        errorMessage = "No se encontró una actividad lanzable en este paquete."
-                    }
-                    return
-                }
-
-                let bridge = HostBridgeImpl()
-                if let manifest = package.manifest {
-                    bridge.log(level: "I", tag: "KitKatEmu",
-                               message: "\(manifest.packageName) v\(manifest.versionName) "
-                                   + "· minSdk \(manifest.minSdk) · targetSdk \(manifest.targetSdk)")
-                }
-                if !package.nativeLibraries.isEmpty {
-                    bridge.log(level: "W", tag: "KitKatEmu",
-                               message: "Este APK trae librerías nativas "
-                                   + "(\(package.nativeLibraries.joined(separator: ", "))). "
-                                   + "El código nativo (.so) no se puede ejecutar sin JIT; "
-                                   + "solo correrá la parte Dalvik.")
-                }
-                bridge.log(level: "I", tag: "KitKatEmu",
-                           message: "Lanzando \(Descriptor.dotted(activityClass))")
-
-                let runtime = KitKatRuntime(dexFiles: package.dexFiles,
-                                            bridge: bridge)
-                if let manifest = package.manifest, !manifest.packageName.isEmpty {
-                    runtime.packageName = manifest.packageName
-                }
-                let newSession = LaunchSession(title: title,
-                                               bridge: bridge,
-                                               runtime: runtime)
-                DispatchQueue.main.async {
-                    launching = false
-                    session = newSession
-                    // El código guest nunca corre en la cola principal.
-                    DispatchQueue.global(qos: .userInitiated).async {
-                        runtime.launchActivity(className: activityClass,
-                                               intent: nil)
+                    ScrollView {
+                        AppGridView(entries: results) { entry in
+                            model.open(entry)
+                        }
+                        .padding(.horizontal, 18)
+                        .padding(.bottom, 20)
                     }
                 }
-            } catch {
-                DispatchQueue.main.async {
-                    launching = false
-                    errorMessage = (error as? LocalizedError)?.errorDescription
-                        ?? error.localizedDescription
-                }
             }
+        }
+        .onAppear {
+            model.scanImportedApps()
         }
     }
 }

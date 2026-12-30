@@ -9,6 +9,19 @@ No es una máquina virtual completa ni un Android entero: es un
 llamadas de la app guest a servicios reales de iOS (SwiftUI, URLSession,
 AVCaptureSession, AVAudioRecorder…).
 
+Encima del intérprete hay un **shell de sistema + launcher estilo
+KitKat 4.4.4**: pantalla de arranque, pantalla de inicio con buscador,
+widget de reloj, dock y cajón de aplicaciones, barra de estado y barra
+de navegación (Atrás / Inicio / Recientes), y apps del sistema nativas.
+Es el motor detrás de la entrada n.º 3, **«CyanogenMod KitKat»**, del
+catálogo **DreamByte ROM Vault** de Luis (favoritas: Pixel Experience,
+HakiOS 27 y CyanogenMod KitKat): el shell/launcher es la forma en que
+esa entrada se presenta. Ojo, **no arranca una imagen ROM real de
+CyanogenMod**; interpreta apps Dalvik de la época dentro de iOS. El
+aspecto es inspirado en la época (Trebuchet/CM11) pero con recursos
+originales: degradados, formas y SF Symbols, sin arte ni logos de
+Google o CyanogenMod.
+
 ## Por qué sin JIT
 
 iOS no permite generar código ejecutable en tiempo de ejecución en apps
@@ -34,6 +47,80 @@ juegos exigentes.
 - Una **demo integrada** para probar el emulador sin importar nada.
 - Consola tipo logcat dentro de cada app: ahí se ve qué API falta cuando
   algo no está implementado.
+
+## Shell de sistema y launcher
+
+Al abrir la app se ve una breve **pantalla de arranque**
+(«DreamByte KitKat · Android 4.4.4») y después el **launcher**:
+
+- **Barra de estado** con reloj real, icono Wi-Fi según la conexión
+  real del host y batería real del dispositivo.
+- **Buscador DreamByte** que filtra las apps instaladas al escribir;
+  tocar un resultado la abre.
+- **Widget de reloj** con hora y fecha reales en español, rejilla de
+  apps fijadas (la demo va fijada) y **dock** con Cámara, Grabadora,
+  botón de cajón, Navegador y Ajustes.
+- **Cajón de aplicaciones**: todas las apps (del sistema, demo e
+  importadas) en orden alfabético, con su propio buscador.
+- **Barra de navegación** estilo KitKat, siempre visible, también
+  sobre las apps guest: **Atrás** (cierra el cajón, vuelve de una app
+  del sistema o entrega `onBackPressed()` a la app guest y, si no lo
+  implementa, sale al launcher), **Inicio** y **Recientes** (apps
+  abiertas hace poco, persistidas entre sesiones; tocar una la reabre
+  o la reanuda si sigue en marcha).
+- Las **apps guest** (demo e importadas) se abren dentro del shell,
+  con barra de estado y navegación visibles, y corren por el
+  intérprete exactamente igual que antes.
+- **Instalar APK** es una app/acción del cajón (y de Archivos), ya no
+  la pantalla principal.
+
+### Apps del sistema (nativas, con función real)
+
+Reutilizan el mismo puente host que las apps guest:
+
+- **Ajustes** — Acerca de (Android 4.4.4, API 19, cadena de
+  compilación estilo fingerprint, «Dalvik interpretado · sin JIT»),
+  estado Wi-Fi del host, permisos de cámara/micrófono con botones para
+  pedirlos o abrir los Ajustes de iOS, y espacio de las apps
+  importadas.
+- **Cámara** — vista previa real, botón de captura que guarda el JPEG
+  en `Documentos/Fotos` y miniatura de la última foto.
+- **Grabadora** — grabar/detener con nivel en vivo y reproducir la
+  última grabación.
+- **Navegador** — campo de URL y descarga por el Wi-Fi real del host,
+  con estado HTTP, bytes y vista previa del texto.
+- **Consola** — el registro del intérprete/shell (logcat): ahí se ve
+  qué API falta.
+- **Archivos** — instalador y lista de APK importados con paquete,
+  versión, permisos y aviso de librerías nativas; abrir y desinstalar.
+
+## Compatibilidad
+
+Resumen por niveles (detalle y plan de fase 2 en
+[COMPATIBILIDAD.md](COMPATIBILIDAD.md)):
+
+- **Corre hoy**: apps Dalvik puro de la época con UI construida por
+  código y el subconjunto de API implementado; multidex ya soportado;
+  red, cámara y micrófono reales del host.
+- **Parcial**: layouts XML de `resources.arsc` (`setContentView(int)`
+  aún no infla), recursos drawable/string, `ListView`/adaptadores,
+  persistencia (`SharedPreferences` sin persistir del todo, sin
+  SQLite real), servicios/notificaciones/sensores con shim básico y
+  rendimiento de intérprete sin JIT.
+- **No corre**: código nativo (.so) y juegos OpenGL pesados — sin JIT
+  ni traducción binaria no se puede ejecutar código ARM de Android en
+  iOS de serie —, Google Play Services y apps que exigen API > 19.
+  Tampoco arranca ninguna ROM real (ver la nota de ROM Vault arriba).
+
+La fase 2 ataca primero `resources.arsc` + inflación de layouts XML
+binarios y recursos, después más API puenteada al host
+(`SharedPreferences` persistido, SQLite, `ContentProvider`,
+`BroadcastReceiver`, `Service`, notificaciones locales, sensores con
+CoreMotion, ubicación con CoreLocation, vibrador, portapapeles,
+batería) y se guía por un corpus de APK open-source reales de la
+época: se registran las API que faltan y se implementan por
+frecuencia. Todo eso está concretado en
+[COMPATIBILIDAD.md](COMPATIBILIDAD.md).
 
 ## Qué NO funciona (todavía)
 
@@ -61,19 +148,22 @@ Las apps guest usan el hardware y la red reales del dispositivo:
 - **Micrófono**: grabación real con `AVAudioRecorder` y amplitud real
   estilo `MediaRecorder.getMaxAmplitude()`. `AudioRecord` (captura PCM
   cruda) devuelve silencio por ahora.
-- La pantalla principal trae **pruebas del host** (Wi-Fi, cámara y
-  micrófono) para comprobar estos puentes sin cargar ninguna app.
+- Las **apps del sistema** del shell (Cámara, Grabadora, Navegador,
+  Ajustes) permiten comprobar estos puentes sin cargar ninguna app
+  guest.
 
 ## Cómo importar un APK
 
-1. Abre KitKat Emu y pulsa **Importar APK/DEX**.
+1. Abre KitKat Emu y, en el launcher, toca **Instalar APK** (rejilla de
+   inicio, cajón de aplicaciones o la app **Archivos**).
 2. Elige el archivo `.apk` o `.dex` en el selector de Archivos.
-3. Aparecerá en la lista **Importadas** con su paquete, versión, minSdk
-   y permisos. Tócalo para lanzarlo; desliza para borrarlo.
+3. Aparecerá como una app más en el **cajón de aplicaciones** y en
+   **Archivos** con su paquete, versión, minSdk y permisos. Tócala
+   para lanzarla; en Archivos puedes desinstalarla.
 
 Consejo: busca apps antiguas, ligeras y sin código nativo. Si al abrirla
-ves una pantalla vacía, abre la consola (icono de terminal) para ver si
-usa layouts XML o alguna API no implementada.
+ves una pantalla vacía, abre la **Consola** para ver si usa layouts XML
+o alguna API no implementada.
 
 ## Instalación (IPA sin firmar)
 
@@ -119,8 +209,13 @@ sube el IPA sin firmar como artefacto
   - `HostAPI.swift` — la API de Android simulada (Activity, View,
     widgets, Toast, red, cámara, micrófono…).
   - `DemoDex.swift` — la app demo integrada.
-- `App/` — la app iOS en SwiftUI: lanzador, renderizador de vistas
-  guest, consola y la implementación del puente host.
+- `App/` — la app iOS en SwiftUI: shell de sistema
+  (`SystemShell.swift`: arranque, barra de estado/navegación,
+  Recientes y modelo del shell), launcher y cajón de apps
+  (`LauncherView.swift`), apps del sistema (`SystemApps.swift`),
+  renderizador de vistas guest (`ActivityView.swift`) y la
+  implementación del puente host (`HostBridgeImpl.swift`).
+- `COMPATIBILIDAD.md` — niveles de compatibilidad y plan de fase 2.
 - `Tests/KitKatCoreTests/` — tests del núcleo con SwiftPM.
 
 ### Resumen de lo implementado
@@ -137,6 +232,9 @@ sube el IPA sin firmar como artefacto
   amplitud), y las clases base de `java.lang`/`java.util` más usadas.
 
 ## Hoja de ruta
+
+El plan completo y ordenado está en
+[COMPATIBILIDAD.md](COMPATIBILIDAD.md) (fase 2). En resumen:
 
 - Inflar layouts XML sencillos desde `resources.arsc`.
 - Más API: `SharedPreferences`, archivos internos, `Handler`/`Looper`

@@ -3,18 +3,48 @@ import SwiftUI
 // MARK: - Pantalla de una actividad guest
 //
 // Renderiza el árbol HostView que construye la app Android con vistas
-// SwiftUI equivalentes. El código guest (onClick, onBackPressed, etc.)
-// siempre se ejecuta en una cola de fondo, nunca en la principal.
+// SwiftUI equivalentes. Vive dentro del shell KitKat (la barra de
+// estado y la de navegación siguen visibles) y el código guest
+// (onClick, onBackPressed, etc.) siempre se ejecuta en una cola de
+// fondo, nunca en la principal.
+
+/// Entrega el botón Atrás a la actividad guest si implementa
+/// onBackPressed(). Devuelve true si el guest consumió el evento
+/// (nos quedamos en la app); false si hay que salir al launcher.
+func guestHandleBack(session: LaunchSession) -> Bool {
+    let runtime = session.runtime
+    guard let activity = runtime.currentActivity,
+          runtime.hasMethod(className: activity.className,
+                            name: "onBackPressed", proto: "()V") else {
+        return false
+    }
+    DispatchQueue.global(qos: .userInitiated).async {
+        _ = runtime.callMethod(activity, "onBackPressed", "()V", [])
+    }
+    return true
+}
 
 struct ActivityView: View {
     let session: LaunchSession
+    /// Salida al launcher pedida por el shell (Inicio, Atrás sin
+    /// onBackPressed o botón de cierre). Sin shell, se descarta la vista.
+    var onExit: (() -> Void)?
     @ObservedObject var bridge: HostBridgeImpl
     @Environment(\.presentationMode) private var presentationMode
     @State private var showConsole = false
 
-    init(session: LaunchSession) {
+    init(session: LaunchSession, onExit: (() -> Void)? = nil) {
         self.session = session
+        self.onExit = onExit
         self.bridge = session.bridge
+    }
+
+    private func exitToLauncher() {
+        if let onExit = onExit {
+            onExit()
+        } else {
+            presentationMode.wrappedValue.dismiss()
+        }
     }
 
     var body: some View {
@@ -97,7 +127,7 @@ struct ActivityView: View {
             Button(action: { showConsole.toggle() }) {
                 Image(systemName: showConsole ? "terminal.fill" : "terminal")
             }
-            Button(action: { presentationMode.wrappedValue.dismiss() }) {
+            Button(action: exitToLauncher) {
                 Image(systemName: "xmark.circle.fill")
                     .font(.title3)
             }
@@ -111,15 +141,8 @@ struct ActivityView: View {
     /// Botón atrás: si la actividad guest implementa onBackPressed(),
     /// se le entrega el evento y nos quedamos; si no, salimos.
     private func handleBack() {
-        let runtime = session.runtime
-        if let activity = runtime.currentActivity,
-           runtime.hasMethod(className: activity.className,
-                             name: "onBackPressed", proto: "()V") {
-            DispatchQueue.global(qos: .userInitiated).async {
-                _ = runtime.callMethod(activity, "onBackPressed", "()V", [])
-            }
-        } else {
-            presentationMode.wrappedValue.dismiss()
+        if !guestHandleBack(session: session) {
+            exitToLauncher()
         }
     }
 

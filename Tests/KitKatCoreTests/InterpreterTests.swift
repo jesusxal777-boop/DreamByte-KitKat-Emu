@@ -81,7 +81,7 @@ final class InterpreterTests: XCTestCase {
         XCTAssertTrue(bridge.micStarted)
         XCTAssertNotNil(findText(bridge.rootView, containing: "Grabando"))
         runtime.dispatchClick(view: mic)
-        XCTAssertFalse(bridge.micStarted)
+        XCTAssertFalse(bridge.micStarted, "logs: \(bridge.logs.joined(separator: " | "))")
         XCTAssertNotNil(findText(bridge.rootView, containing: "Grabación detenida"))
     }
 

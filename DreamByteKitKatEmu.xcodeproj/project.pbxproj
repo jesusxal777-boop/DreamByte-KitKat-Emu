@@ -11,6 +11,8 @@
 		CC0000000000000000000002 /* HostBridgeImpl.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000002 /* HostBridgeImpl.swift */; };
 		CC0000000000000000000003 /* LauncherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000003 /* LauncherView.swift */; };
 		CC0000000000000000000004 /* ActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000004 /* ActivityView.swift */; };
+		CC000000000000000000000D /* SystemShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB000000000000000000000D /* SystemShell.swift */; };
+		CC000000000000000000000E /* SystemApps.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB000000000000000000000E /* SystemApps.swift */; };
 		CC0000000000000000000005 /* Types.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000005 /* Types.swift */; };
 		CC0000000000000000000006 /* ZipInflate.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000006 /* ZipInflate.swift */; };
 		CC0000000000000000000007 /* Axml.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000007 /* Axml.swift */; };
@@ -27,6 +29,8 @@
 		BB0000000000000000000002 /* HostBridgeImpl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostBridgeImpl.swift; sourceTree = "<group>"; };
 		BB0000000000000000000003 /* LauncherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LauncherView.swift; sourceTree = "<group>"; };
 		BB0000000000000000000004 /* ActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityView.swift; sourceTree = "<group>"; };
+		BB000000000000000000000D /* SystemShell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemShell.swift; sourceTree = "<group>"; };
+		BB000000000000000000000E /* SystemApps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemApps.swift; sourceTree = "<group>"; };
 		BB0000000000000000000005 /* Types.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Types.swift; sourceTree = "<group>"; };
 		BB0000000000000000000006 /* ZipInflate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZipInflate.swift; sourceTree = "<group>"; };
 		BB0000000000000000000007 /* Axml.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Axml.swift; sourceTree = "<group>"; };
@@ -66,6 +70,8 @@
 				BB0000000000000000000002 /* HostBridgeImpl.swift */,
 				BB0000000000000000000003 /* LauncherView.swift */,
 				BB0000000000000000000004 /* ActivityView.swift */,
+				BB000000000000000000000D /* SystemShell.swift */,
+				BB000000000000000000000E /* SystemApps.swift */,
 				BB0000000000000000000020 /* Info.plist */,
 			);
 			path = App;
@@ -173,6 +179,8 @@
 				CC0000000000000000000002 /* HostBridgeImpl.swift in Sources */,
 				CC0000000000000000000003 /* LauncherView.swift in Sources */,
 				CC0000000000000000000004 /* ActivityView.swift in Sources */,
+				CC000000000000000000000D /* SystemShell.swift in Sources */,
+				CC000000000000000000000E /* SystemApps.swift in Sources */,
 				CC0000000000000000000005 /* Types.swift in Sources */,
 				CC0000000000000000000006 /* ZipInflate.swift in Sources */,
 				CC0000000000000000000007 /* Axml.swift in Sources */,
