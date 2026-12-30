@@ -438,10 +438,13 @@ public final class KitKatRuntime {
             case 0x38...0x3D: // if-*z vAA, +BBBB
                 let x = reg(aa).asInt
                 let isNull = reg(aa).isNull
+                let isObject = reg(aa).asObject != nil
                 let take: Bool
                 switch op {
-                case 0x38: take = x == 0 || isNull
-                case 0x39: take = x != 0 && !isNull
+                // if-eqz/if-nez también comparan referencias contra null:
+                // un objeto no nulo nunca es "cero" aunque su asInt sea 0.
+                case 0x38: take = isNull || (!isObject && x == 0)
+                case 0x39: take = !isNull && (isObject || x != 0)
                 case 0x3A: take = x < 0
                 case 0x3B: take = x >= 0
                 case 0x3C: take = x > 0
@@ -480,9 +483,6 @@ public final class KitKatRuntime {
                 if idx < dex.fields.count {
                     let ref = dex.fields[idx]
                     let key = "\(ref.name):\(ref.type)"
-                    if ref.name == "recorder" {
-                        log("D", "KitKatEmu", "campo recorder op=\(op) valor=\(reg(a).javaString) objeto=\(reg(b).javaString) guardado=\(reg(b).asObject?.fields[key]?.javaString ?? "nil")")
-                    }
                     if op <= 0x58 {
                         if let obj = reg(b).asObject, let v = obj.fields[key] {
                             setReg(a, v)
