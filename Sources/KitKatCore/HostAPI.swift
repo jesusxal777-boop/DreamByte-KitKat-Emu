@@ -294,7 +294,7 @@ extension HostAPI {
                             r.hostString = String(bytes: bytes, encoding: .utf8) ?? ""
                         } else if let els = first.asObject?.arrayElements {
                             r.hostString = String(els.map {
-                                Character(UnicodeScalar(UInt32(max(0, $0.asInt))) ?? UnicodeScalar(32))
+                                Character(UnicodeScalar(UInt32(max(0, $0.asInt))) ?? UnicodeScalar(UInt8(32)))
                             })
                         } else { r.hostString = first.javaString }
                     } else { r.hostString = "" }
@@ -451,7 +451,7 @@ extension HostAPI {
                 if let first = args.first {
                     if let els = first.asObject?.arrayElements, first.asObject?.arrayComponent == "C" {
                         return str(String(els.map {
-                            Character(UnicodeScalar(UInt32(max(0, $0.asInt))) ?? UnicodeScalar(32))
+                            Character(UnicodeScalar(UInt32(max(0, $0.asInt))) ?? UnicodeScalar(UInt8(32)))
                         }))
                     }
                     return str(first.javaString)
@@ -485,7 +485,7 @@ extension HostAPI {
             if name == "toString" && args.count == 1 { return str(args[0].javaString) }
             if name == "toHexString" { return str(String(UInt32(bitPattern: n(0)), radix: 16)) }
             if cls == "java.lang.Character" {
-                let ch = UnicodeScalar(UInt32(max(0, n(0)))) ?? UnicodeScalar(32)
+                let ch = UnicodeScalar(UInt32(max(0, n(0)))) ?? UnicodeScalar(UInt8(32))
                 switch name {
                 case "isDigit": return .bool(CharacterSet.decimalDigits.contains(ch))
                 case "isLetter": return .bool(CharacterSet.letters.contains(ch))

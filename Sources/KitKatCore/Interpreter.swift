@@ -373,7 +373,7 @@ public final class KitKatRuntime {
                 var off = Int32(aa); if off >= 128 { off -= 256 }
                 next = pc + Int(off)
             case 0x29: // goto/16
-                next = pc + Int(Int16(bitPattern: unit(pc + 1))); next = next; pc = next; continue
+                next = pc + Int(Int16(bitPattern: unit(pc + 1)))
             case 0x2A: // goto/32
                 let off = Int32(bitPattern: UInt32(unit(pc + 1)) | (UInt32(unit(pc + 2)) << 16))
                 next = pc + Int(off)
