@@ -480,6 +480,9 @@ public final class KitKatRuntime {
                 if idx < dex.fields.count {
                     let ref = dex.fields[idx]
                     let key = "\(ref.name):\(ref.type)"
+                    if ref.name == "recorder" {
+                        log("D", "KitKatEmu", "campo recorder op=\(op) valor=\(reg(a).javaString) objeto=\(reg(b).javaString) guardado=\(reg(b).asObject?.fields[key]?.javaString ?? "nil")")
+                    }
                     if op <= 0x58 {
                         if let obj = reg(b).asObject, let v = obj.fields[key] {
                             setReg(a, v)
