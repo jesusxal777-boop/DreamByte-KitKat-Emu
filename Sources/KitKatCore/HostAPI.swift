@@ -1331,13 +1331,16 @@ extension HostAPI {
                 box.recording = true
                 return .null
             case "stop":
-                if box.recording && r.className == "Landroid/media/MediaRecorder;" {
+                if r.className == "Landroid/media/MediaRecorder;" {
                     bridge.micStop()
                 }
                 box.recording = false
                 return .null
             case "release", "reset":
-                if box.recording { bridge.micStop(); box.recording = false }
+                if box.recording && r.className == "Landroid/media/MediaRecorder;" {
+                    bridge.micStop()
+                }
+                box.recording = false
                 return .null
             case "getMaxAmplitude":
                 return .int(bridge.micAmplitude())
